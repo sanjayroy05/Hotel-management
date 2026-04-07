@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GrandStay Hotels — Analytics Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-dark: #9A7A2E;
+      --deep: #0D1117;
+      --deep2: #111720;
+      --card: #161D2B;
+      --card2: #1C2538;
+      --border: rgba(201,168,76,0.18);
+      --text: #F0EAD6;
+      --sub: #B8C0D4;
+      --muted: #6B7294;
+      --green: #4CAF7D;
+      --red: #E05252;
+      --blue: #4A90D9;
+      --purple: #9B59B6;
+      --sidebar-w: 240px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--deep);
+      color: var(--text);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--deep2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-brand .icon { font-size: 26px; }
+
+    .sidebar-brand .name {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1.2;
+    }
+
+    .sidebar-brand .sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-section {
+      padding: 20px 12px 8px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 16px;
+      margin: 2px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--sub);
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+    }
+
+    .nav-item:hover { background: var(--card2); color: var(--text); }
+
+    .nav-item.active {
+      background: rgba(201,168,76,0.15);
+      color: var(--gold-light);
+    }
+
+    .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .user-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: var(--deep);
+      flex-shrink: 0;
+    }
+
+    .user-info .uname { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .user-info .urole { font-size: 10.5px; color: var(--muted); }
+
+    .logout-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 14px; margin-left: auto; padding: 4px;
+      transition: color 0.15s;
+    }
+
+    .logout-btn:hover { color: var(--red); }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: var(--deep2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .topbar-left h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .topbar-left p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-badge {
+      background: rgba(201,168,76,0.15);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: var(--gold-light);
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    /* ── SECTIONS ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── KPI ROW ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .kpi-card:hover { border-color: var(--gold); }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 0 12px 0 80px;
+      opacity: 0.1;
+    }
+
+    .kpi-card:nth-child(1)::before { background: var(--gold); }
+    .kpi-card:nth-child(2)::before { background: var(--green); }
+    .kpi-card:nth-child(3)::before { background: var(--blue); }
+    .kpi-card:nth-child(4)::before { background: var(--purple); }
+
+    .kpi-icon { font-size: 22px; margin-bottom: 12px; }
+    .kpi-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+    .kpi-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      margin-top: 8px;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .kpi-change.up   { background: rgba(76,175,125,0.15); color: var(--green); }
+    .kpi-change.down { background: rgba(224,82,82,0.12);  color: var(--red); }
+
+    /* ── CHARTS ROW ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .chart-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .chart-wrap { position: relative; }
+
+    .charts-row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    /* ── TABLE ── */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.12s;
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+    tbody td {
+      padding: 11px 14px;
+      color: var(--sub);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-suite    { background: rgba(201,168,76,0.18); color: var(--gold-light); }
+    .badge-deluxe   { background: rgba(74,144,217,0.18); color: var(--blue); }
+    .badge-standard { background: rgba(107,114,148,0.18); color: var(--muted); }
+
+    .rating-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* ── COGNOS IFRAME ── */
+    .cognos-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .cognos-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cognos-logo {
+      background: linear-gradient(135deg, #1F3A6E, #2D5AA0);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+      letter-spacing: 1px;
+    }
+
+    .cognos-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cognos-sub { font-size: 12px; color: var(--muted); }
+
+    .cognos-frame-wrap {
+      position: relative;
+      background: #1a1a2e;
+    }
+
+    .cognos-frame-wrap iframe {
+      width: 100%;
+      height: 560px;
+      border: none;
+      display: block;
+    }
+
+    /* ── PROPERTY TABLE ── */
+    .property-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .property-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      transition: border-color 0.2s;
+    }
+
+    .property-card:hover { border-color: var(--gold); }
+
+    .property-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .property-city {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+    }
+
+    .property-stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      color: var(--sub);
+    }
+
+    .property-stat span:last-child { color: var(--text); font-weight: 500; }
+
+    .rating-bar-wrap { margin-top: 12px; }
+    .rating-bar-bg {
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      height: 5px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .rating-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--deep2); }
+    ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 3px; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section.active { animation: fadeIn 0.35s ease both; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="icon">🏨</div>
+    <div>
+      <div class="name">GrandStay</div>
+      <div class="sub">Analytics Portal</div>
+    </div>
+  </div>
+
+  <div class="nav-section">Main</div>
+  <a class="nav-item active" onclick="showSection('overview')" href="#">
+    <span class="nav-icon">📊</span> Overview
+  </a>
+  <a class="nav-item" onclick="showSection('revenue')" href="#">
+    <span class="nav-icon">💰</span> Revenue
+  </a>
+  <a class="nav-item" onclick="showSection('bookings')" href="#">
+    <span class="nav-icon">📋</span> Bookings
+  </a>
+  <a class="nav-item" onclick="showSection('properties')" href="#">
+    <span class="nav-icon">🏙️</span> Properties
+  </a>
+
+  <div class="nav-section">Reports</div>
+  <a class="nav-item" onclick="showSection('cognos')" href="#">
+    <span class="nav-icon">🔷</span> IBM Cognos
+  </a>
+  <a class="nav-item" onclick="showSection('guests')" href="#">
+    <span class="nav-icon">👥</span> Guest Insights
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="avatarText">A</div>
+      <div class="user-info">
+        <div class="uname" id="userName">Admin</div>
+        <div class="urole">Analytics Manager</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="pageTitle">Overview Dashboard</h1>
+      <p>GrandStay Hotels — FY 2024 Performance Analytics</p>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-badge">📅 Jan – Dec 2024</span>
+      <span class="topbar-badge">🟢 Live Data</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ OVERVIEW SECTION ══ -->
+    <div class="section active" id="section-overview">
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-value">₹1.05 Cr</div>
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-change up">▲ 12.4% YoY</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">📋</div>
+          <div class="kpi-value">200</div>
+          <div class="kpi-label">Total Bookings</div>
+          <div class="kpi-change up">▲ 8.1%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">⭐</div>
+          <div class="kpi-value">5.63</div>
+          <div class="kpi-label">Avg Guest Rating</div>
+          <div class="kpi-change down">▼ 0.3 pts</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🏨</div>
+          <div class="kpi-value">₹52,391</div>
+          <div class="kpi-label">Avg Booking Value</div>
+          <div class="kpi-change up">▲ 4.7%</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Monthly Revenue Trend</div>
+          <div class="chart-sub">Total billing across all properties — Jan to Dec 2024</div>
+          <div class="chart-wrap"><canvas id="revenueLineChart" height="200"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Revenue by Room Type</div>
+          <div class="chart-sub">Contribution by category</div>
+          <div class="chart-wrap"><canvas id="roomTypeDoughnut" height="200"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts-row2">
+        <div class="chart-card">
+          <div class="chart-title">Booking Channels</div>
+          <div class="chart-sub">Direct · Agent · Online</div>
+          <div class="chart-wrap"><canvas id="channelBar" height="200"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Revenue by City</div>
+          <div class="chart-sub">6 properties</div>
+          <div class="chart-wrap"><canvas id="cityBar" height="200"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Payment Modes</div>
+          <div class="chart-sub">Distribution</div>
+          <div class="chart-wrap"><canvas id="paymentPie" height="200"></canvas></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ REVENUE SECTION ══ -->
+    <div class="section" id="section-revenue">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">🏆</div>
+          <div class="kpi-value">₹21.48L</div>
+          <div class="kpi-label">Top City — Bengaluru</div>
+          <div class="kpi-change up">▲ 20.5%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🛎️</div>
+          <div class="kpi-value">₹56.86L</div>
+          <div class="kpi-label">Suite Revenue</div>
+          <div class="kpi-change up">▲ 54.3% share</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🍽️</div>
+          <div class="kpi-value">₹14.7L</div>
+          <div class="kpi-label">F&amp;B Revenue</div>
+          <div class="kpi-change up">▲ 9.2%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">💆</div>
+          <div class="kpi-value">₹5.8L</div>
+          <div class="kpi-label">Spa Revenue</div>
+          <div class="kpi-change up">▲ 6.1%</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Revenue by City — Comparison</div>
+          <div class="chart-sub">All 6 GrandStay properties</div>
+          <div class="chart-wrap"><canvas id="cityRevBar" height="200"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Discount vs Revenue</div>
+          <div class="chart-sub">Applied discounts per city</div>
+          <div class="chart-wrap"><canvas id="discountBar" height="200"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ BOOKINGS SECTION ══ -->
+    <div class="section" id="section-bookings">
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <div class="chart-title">Recent Bookings</div>
+            <div class="chart-sub">Last 20 records from GrandStay dataset</div>
+          </div>
+          <span class="topbar-badge">200 Total Records</span>
+        </div>
+        <table id="bookingsTable">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Property</th>
+              <th>Room Type</th>
+              <th>Arrival</th>
+              <th>Nights</th>
+              <th>Total Bill</th>
+              <th>Channel</th>
+              <th>Rating</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PROPERTIES SECTION ══ -->
+    <div class="section" id="section-properties">
+      <div class="property-grid" id="propertyGrid"></div>
+      <div class="chart-card">
+        <div class="chart-title">Rating Distribution by Property</div>
+        <div class="chart-sub">Average guest satisfaction score</div>
+        <div class="chart-wrap"><canvas id="ratingRadar" height="120"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ══ COGNOS SECTION ══ -->
+    <div class="section" id="section-cognos">
+      <div class="cognos-card">
+        <div class="cognos-header">
+          <div class="cognos-logo">IBM</div>
+          <div>
+            <div class="cognos-title">IBM Cognos Analytics Dashboard</div>
+            <div class="cognos-sub">Live embedded view — GrandStay Hotels Q5 Report</div>
+          </div>
+        </div>
+        <div class="cognos-frame-wrap">
+          <iframe
+            src="https://ap1.ca.analytics.ibm.com/bi/?perspective=dashboard&pathRef=.my_folders%2FQ5&closeWindowOnLastView=true&ui_appbar=false&ui_navbar=false&shareMode=embedded&action=view&mode=dashboard&subView=model0000019d6879dd7e_00000000&nav_filter=true"
+            allowfullscreen
+            allow="encrypted-media"
+            title="IBM Cognos GrandStay Dashboard">
+          </iframe>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">🔷</div>
+          <div class="kpi-value">Cognos</div>
+          <div class="kpi-label">IBM Analytics</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">📡</div>
+          <div class="kpi-value">Live</div>
+          <div class="kpi-label">Real-Time Sync</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">📁</div>
+          <div class="kpi-value">Q5</div>
+          <div class="kpi-label">Dashboard Report</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🌐</div>
+          <div class="kpi-value">AP1</div>
+          <div class="kpi-label">Region: Asia Pacific</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GUESTS SECTION ══ -->
+    <div class="section" id="section-guests">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">🌍</div>
+          <div class="kpi-value">7</div>
+          <div class="kpi-label">Nationalities</div>
+          <div class="kpi-change up">▲ Global reach</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🗣️</div>
+          <div class="kpi-value">5</div>
+          <div class="kpi-label">Review Platforms</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">💳</div>
+          <div class="kpi-value">4</div>
+          <div class="kpi-label">Payment Methods</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🌟</div>
+          <div class="kpi-value">9.1</div>
+          <div class="kpi-label">Highest Rating (Delhi)</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Guest Nationality Mix</div>
+          <div class="chart-sub">Booking distribution by country</div>
+          <div class="chart-wrap"><canvas id="nationalityChart" height="200"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Review Platforms</div>
+          <div class="chart-sub">Source of guest feedback</div>
+          <div class="chart-wrap"><canvas id="reviewSourceChart" height="200"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ── AUTH CHECK ──
+(function() {
+  if (!sessionStorage.getItem('gs_auth')) {
+    window.location.href = 'login.html';
+  }
+  const email = sessionStorage.getItem('gs_user') || 'admin@grandstay.com';
+  const name = email.split('@')[0];
+  document.getElementById('userName').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+  document.getElementById('avatarText').textContent = name[0].toUpperCase();
+})();
+
+function logout() {
+  sessionStorage.clear();
+  window.location.href = 'login.html';
+}
+
+// ── NAVIGATION ──
+const sectionTitles = {
+  overview: 'Overview Dashboard',
+  revenue: 'Revenue Analytics',
+  bookings: 'Booking Records',
+  properties: 'Property Performance',
+  cognos: 'IBM Cognos Reports',
+  guests: 'Guest Insights'
+};
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.getElementById('pageTitle').textContent = sectionTitles[id];
+}
+
+// ── DATA ──
+const DATA = {
+  months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  monthlyRevenue: [881459, 1347844, 765566, 807332, 980105, 809265, 705895, 782163, 1021750, 1050686, 1021478, 304751],
+  cityRevenue: { Bengaluru: 2147540, Chennai: 1283545, Delhi: 1954907, Goa: 1460733, Jaipur: 1804258, Mumbai: 1827310 },
+  roomTypeRevenue: { Standard: 1949077, Deluxe: 2843223, Suite: 5685993 },
+  channels: { Agent: 61, Direct: 70, Online: 69 },
+  payment: { Cash: 51, 'Debit Card': 48, UPI: 52, 'Credit Card': 49 },
+  ratings: { Bengaluru: 5.02, Chennai: 5.71, Delhi: 5.79, Goa: 5.88, Jaipur: 5.77, Mumbai: 5.83 },
+  nationality: { Singaporean: 32, British: 29, Indian: 28, French: 27, American: 26, Australian: 30, German: 28 },
+  reviewSource: { 'Direct Feedback': 42, Google: 40, TripAdvisor: 38, MakeMyTrip: 39, 'Booking.com': 41 },
+  discount: { Bengaluru: 321283, Chennai: 189432, Delhi: 290874, Goa: 214529, Jaipur: 267341, Mumbai: 271982 },
+
+  bookings: [
+    { id:'BK0001', property:'GrandStay Goa',      city:'Goa',      type:'Standard', arrival:'2024-10-05', nights:7,  bill:31528,  channel:'Online', rating:3.2 },
+    { id:'BK0002', property:'GrandStay Jaipur',   city:'Jaipur',   type:'Suite',    arrival:'2024-04-30', nights:9,  bill:118685, channel:'Agent',  rating:6.9 },
+    { id:'BK0003', property:'GrandStay Jaipur',   city:'Jaipur',   type:'Standard', arrival:'2024-11-09', nights:1,  bill:10207,  channel:'Direct', rating:8.7 },
+    { id:'BK0004', property:'GrandStay Delhi',    city:'Delhi',    type:'Suite',    arrival:'2024-10-11', nights:4,  bill:57522,  channel:'Direct', rating:9.1 },
+    { id:'BK0005', property:'GrandStay Jaipur',   city:'Jaipur',   type:'Suite',    arrival:'2024-09-15', nights:6,  bill:84749,  channel:'Direct', rating:1.9 },
+    { id:'BK0006', property:'GrandStay Mumbai',   city:'Mumbai',   type:'Deluxe',   arrival:'2024-06-20', nights:3,  bill:42100,  channel:'Online', rating:7.4 },
+    { id:'BK0007', property:'GrandStay Chennai',  city:'Chennai',  type:'Standard', arrival:'2024-03-14', nights:2,  bill:8900,   channel:'Agent',  rating:5.5 },
+    { id:'BK0008', property:'GrandStay Bengaluru',city:'Bengaluru',type:'Suite',    arrival:'2024-07-22', nights:5,  bill:76250,  channel:'Direct', rating:8.0 },
+    { id:'BK0009', property:'GrandStay Goa',      city:'Goa',      type:'Deluxe',   arrival:'2024-01-10', nights:4,  bill:38900,  channel:'Online', rating:6.2 },
+    { id:'BK0010', property:'GrandStay Delhi',    city:'Delhi',    type:'Standard', arrival:'2024-08-05', nights:2,  bill:12400,  channel:'Agent',  rating:4.8 },
+    { id:'BK0011', property:'GrandStay Mumbai',   city:'Mumbai',   type:'Suite',    arrival:'2024-05-18', nights:7,  bill:106700, channel:'Direct', rating:7.7 },
+    { id:'BK0012', property:'GrandStay Chennai',  city:'Chennai',  type:'Deluxe',   arrival:'2024-09-01', nights:3,  bill:36200,  channel:'Online', rating:5.0 },
+    { id:'BK0013', property:'GrandStay Bengaluru',city:'Bengaluru',type:'Standard', arrival:'2024-02-28', nights:1,  bill:7500,   channel:'Agent',  rating:3.9 },
+    { id:'BK0014', property:'GrandStay Jaipur',   city:'Jaipur',   type:'Deluxe',   arrival:'2024-04-11', nights:4,  bill:47800,  channel:'Online', rating:9.0 },
+    { id:'BK0015', property:'GrandStay Goa',      city:'Goa',      type:'Suite',    arrival:'2024-12-01', nights:6,  bill:91200,  channel:'Direct', rating:6.5 },
+    { id:'BK0016', property:'GrandStay Delhi',    city:'Delhi',    type:'Deluxe',   arrival:'2024-11-20', nights:5,  bill:58300,  channel:'Agent',  rating:7.1 },
+    { id:'BK0017', property:'GrandStay Mumbai',   city:'Mumbai',   type:'Standard', arrival:'2024-10-09', nights:2,  bill:11200,  channel:'Online', rating:4.4 },
+    { id:'BK0018', property:'GrandStay Chennai',  city:'Chennai',  type:'Suite',    arrival:'2024-06-14', nights:8,  bill:124500, channel:'Direct', rating:8.5 },
+    { id:'BK0019', property:'GrandStay Bengaluru',city:'Bengaluru',type:'Deluxe',   arrival:'2024-03-22', nights:3,  bill:35600,  channel:'Agent',  rating:6.0 },
+    { id:'BK0020', property:'GrandStay Jaipur',   city:'Jaipur',   type:'Standard', arrival:'2024-07-08', nights:2,  bill:9800,   channel:'Online', rating:5.8 },
+  ]
+};
+
+// ── CHART DEFAULTS ──
+Chart.defaults.color = '#6B7294';
+Chart.defaults.font.family = 'DM Sans';
+
+const GOLD   = '#C9A84C';
+const GOLD2  = '#9A7A2E';
+const GREEN  = '#4CAF7D';
+const BLUE   = '#4A90D9';
+const PURPLE = '#9B59B6';
+const RED    = '#E05252';
+const ORANGE = '#E8874A';
+
+function fmt(n) { return '₹' + (n/100000).toFixed(1) + 'L'; }
+
+// ── RENDER OVERVIEW CHARTS ──
+function initOverviewCharts() {
+  // Monthly Revenue Line
+  new Chart(document.getElementById('revenueLineChart'), {
+    type: 'line',
+    data: {
+      labels: DATA.months,
+      datasets: [{
+        label: 'Revenue (₹)',
+        data: DATA.monthlyRevenue,
+        borderColor: GOLD,
+        backgroundColor: 'rgba(201,168,76,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: GOLD,
+        pointRadius: 4,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '₹' + (v/100000).toFixed(0) + 'L', font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Room Type Doughnut
+  new Chart(document.getElementById('roomTypeDoughnut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Standard', 'Deluxe', 'Suite'],
+      datasets: [{
+        data: [1949077, 2843223, 5685993],
+        backgroundColor: ['rgba(107,114,148,0.7)', BLUE, GOLD],
+        borderColor: '#161D2B',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } }
+      },
+      cutout: '65%'
+    }
+  });
+
+  // Channel Bar
+  const cities = Object.keys(DATA.channels);
+  new Chart(document.getElementById('channelBar'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(DATA.channels),
+      datasets: [{ data: Object.values(DATA.channels), backgroundColor: [GOLD, GREEN, BLUE], borderRadius: 6 }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 10 } }
+      }
+    }
+  });
+
+  // City Revenue Bar
+  new Chart(document.getElementById('cityBar'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(DATA.cityRevenue),
+      datasets: [{ data: Object.values(DATA.cityRevenue).map(v => v/100000), backgroundColor: [GOLD, GREEN, BLUE, PURPLE, RED, ORANGE], borderRadius: 6 }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '₹' + v + 'L' } }
+      }
+    }
+  });
+
+  // Payment Pie
+  new Chart(document.getElementById('paymentPie'), {
+    type: 'pie',
+    data: {
+      labels: Object.keys(DATA.payment),
+      datasets: [{ data: Object.values(DATA.payment), backgroundColor: [GOLD, BLUE, GREEN, PURPLE], borderColor: '#161D2B', borderWidth: 3 }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } } }
+    }
+  });
+}
+
+// ── REVENUE CHARTS ──
+function initRevenueCharts() {
+  if (document.getElementById('cityRevBar').chart) return;
+
+  new Chart(document.getElementById('cityRevBar'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(DATA.cityRevenue),
+      datasets: [{ label: 'Revenue (₹L)', data: Object.values(DATA.cityRevenue).map(v => +(v/100000).toFixed(1)), backgroundColor: [GOLD, GREEN, BLUE, PURPLE, RED, ORANGE], borderRadius: 8 }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '₹' + v + 'L' } }, y: { grid: { display: false } } }
+    }
+  });
+
+  new Chart(document.getElementById('discountBar'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(DATA.discount),
+      datasets: [{ label: 'Discounts (₹)', data: Object.values(DATA.discount).map(v => +(v/100000).toFixed(1)), backgroundColor: 'rgba(224,82,82,0.6)', borderRadius: 6 }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '₹' + v + 'L' } } }
+    }
+  });
+}
+
+// ── BOOKINGS TABLE ──
+function initBookingsTable() {
+  const tbody = document.getElementById('bookingsTbody');
+  tbody.innerHTML = DATA.bookings.map(b => {
+    const badgeCls = b.type === 'Suite' ? 'badge-suite' : b.type === 'Deluxe' ? 'badge-deluxe' : 'badge-standard';
+    const rColor = b.rating >= 7 ? GREEN : b.rating >= 4 ? GOLD : RED;
+    return `<tr>
+      <td style="color:var(--gold-light);font-weight:600">${b.id}</td>
+      <td>${b.property}</td>
+      <td><span class="badge ${badgeCls}">${b.type}</span></td>
+      <td>${b.arrival}</td>
+      <td>${b.nights}</td>
+      <td style="color:var(--text);font-weight:500">₹${b.bill.toLocaleString()}</td>
+      <td>${b.channel}</td>
+      <td><span class="rating-dot" style="background:${rColor}"></span>${b.rating}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── PROPERTIES ──
+function initProperties() {
+  const grid = document.getElementById('propertyGrid');
+  const props = [
+    { name:'GrandStay Bengaluru', city:'Bengaluru', revenue: 2147540, bookings: 43, rating: 5.02 },
+    { name:'GrandStay Chennai',   city:'Chennai',   revenue: 1283545, bookings: 32, rating: 5.71 },
+    { name:'GrandStay Delhi',     city:'Delhi',     revenue: 1954907, bookings: 36, rating: 5.79 },
+    { name:'GrandStay Goa',       city:'Goa',       revenue: 1460733, bookings: 28, rating: 5.88 },
+    { name:'GrandStay Jaipur',    city:'Jaipur',    revenue: 1804258, bookings: 36, rating: 5.77 },
+    { name:'GrandStay Mumbai',    city:'Mumbai',    revenue: 1827310, bookings: 33, rating: 5.83 },
+  ];
+
+  grid.innerHTML = props.map(p => `
+    <div class="property-card">
+      <div class="property-name">${p.name}</div>
+      <div class="property-city">📍 ${p.city}</div>
+      <div class="property-stat"><span>Total Revenue</span><span>₹${(p.revenue/100000).toFixed(2)}L</span></div>
+      <div class="property-stat"><span>Bookings</span><span>${p.bookings}</span></div>
+      <div class="property-stat"><span>Avg Stay Value</span><span>₹${Math.round(p.revenue/p.bookings).toLocaleString()}</span></div>
+      <div class="rating-bar-wrap">
+        <div class="property-stat"><span>Guest Rating</span><span>${p.rating}/10</span></div>
+        <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:${p.rating*10}%"></div></div>
+      </div>
+    </div>
+  `).join('');
+
+  if (document.getElementById('ratingRadar').dataset.init) return;
+  document.getElementById('ratingRadar').dataset.init = '1';
+  new Chart(document.getElementById('ratingRadar'), {
+    type: 'radar',
+    data: {
+      labels: Object.keys(DATA.ratings),
+      datasets: [{
+        label: 'Avg Rating',
+        data: Object.values(DATA.ratings),
+        backgroundColor: 'rgba(201,168,76,0.15)',
+        borderColor: GOLD,
+        pointBackgroundColor: GOLD,
+        pointRadius: 5
+      }]
+    },
+    options: {
+      scales: {
+        r: {
+          min: 0, max: 10,
+          ticks: { stepSize: 2 },
+          grid: { color: 'rgba(255,255,255,0.08)' },
+          angleLines: { color: 'rgba(255,255,255,0.08)' },
+          pointLabels: { font: { size: 12 } }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+// ── GUEST CHARTS ──
+function initGuestCharts() {
+  if (document.getElementById('nationalityChart').dataset.init) return;
+  document.getElementById('nationalityChart').dataset.init = '1';
+
+  new Chart(document.getElementById('nationalityChart'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(DATA.nationality),
+      datasets: [{ data: Object.values(DATA.nationality), backgroundColor: [GOLD, GREEN, BLUE, PURPLE, RED, ORANGE, '#50BFE6'], borderRadius: 6 }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 5 } } }
+    }
+  });
+
+  new Chart(document.getElementById('reviewSourceChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(DATA.reviewSource),
+      datasets: [{ data: Object.values(DATA.reviewSource), backgroundColor: [GOLD, BLUE, GREEN, PURPLE, RED], borderColor: '#161D2B', borderWidth: 3 }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom', labels: { padding: 14, font: { size: 11 } } } },
+      cutout: '60%'
+    }
+  });
+}
+
+// ── SECTION INIT MAP ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.getElementById('pageTitle').textContent = sectionTitles[id];
+
+  if (id === 'revenue')    initRevenueCharts();
+  if (id === 'bookings')   initBookingsTable();
+  if (id === 'properties') initProperties();
+  if (id === 'guests')     initGuestCharts();
+}
+
+// ── INIT ──
+initOverviewCharts();
+</script>
+</body>
+</html>
